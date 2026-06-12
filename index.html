@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>株式会社ダイバースドリームシティ｜高級ウィッグ・医療用ウィッグ</title>
+<meta name="description" content="高級ウィッグ・医療用ウィッグ、エクステ・小物の販売。技術者の紹介・育成からグローバル展開まで。ともに、ひとつの夢を。株式会社ダイバースドリームシティ（愛知県春日井市）">
+<meta name="keywords" content="高級ウィッグ,医療用ウィッグ,エクステ,かつら,技術者,ダイバースドリームシティ,愛知,春日井">
+<style>
+  :root{
+    --gold:#f4d49a;
+    --rose:#ec8fb2;
+    --pearl:#cfe6e0;
+    --ink:#070608;
+    --txt:#efeae2;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--txt);
+    font-family:'Noto Sans JP','Space Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  canvas{display:block;position:fixed;inset:0}
+  .jp-serif{font-family:'Shippori Mincho B1','Noto Serif JP',serif}
+
+  /* ---------- UI layer ---------- */
+  .ui{position:fixed;inset:0;pointer-events:none;z-index:10}
+
+  header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;
+    align-items:center;padding:26px 38px;pointer-events:auto}
+  .brand{font-family:'Unbounded',sans-serif;font-weight:700;font-size:13px;letter-spacing:.32em}
+  nav{display:flex;align-items:center;gap:22px;font-size:10.5px;letter-spacing:.22em}
+  nav a{color:var(--txt);text-decoration:none;opacity:.72;transition:opacity .3s;white-space:nowrap}
+  nav a:hover,nav a:focus-visible{opacity:1}
+  nav .sep{width:30px;height:1px;background:linear-gradient(90deg,transparent,var(--txt),transparent);opacity:.4}
+
+  /* hero center */
+  .hero{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .6s}
+  .hero-inner{display:grid;place-items:center;text-align:center}
+  .logo-ring{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;position:relative}
+  .logo-ring::before{content:"";position:absolute;inset:0;border-radius:50%;
+    border:1px solid rgba(244,212,154,.7);
+    box-shadow:0 0 24px rgba(244,212,154,.4),inset 0 0 24px rgba(236,143,178,.32);
+    animation:pulse 4s ease-in-out infinite}
+  .logo-mark{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:800;
+    background:linear-gradient(120deg,var(--gold),var(--rose) 60%,var(--pearl));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 12px rgba(244,212,154,.55))}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.07);opacity:1}}
+
+  .hero-tag{margin-top:30px;font-size:clamp(19px,3.4vw,30px);letter-spacing:.14em;font-weight:500;
+    text-shadow:0 0 26px rgba(236,143,178,.35)}
+  .hero-sub{margin-top:14px;font-size:11px;letter-spacing:.26em;opacity:.6}
+  .scroll-hint{position:absolute;left:50%;top:calc(50% - 120px);transform:translateX(-50%);
+    font-size:10px;letter-spacing:.45em;opacity:.6}
+  .scroll-line{position:absolute;left:50%;bottom:34px;width:1px;height:54px;overflow:hidden}
+  .scroll-line::after{content:"";position:absolute;left:0;top:-100%;width:1px;height:100%;
+    background:linear-gradient(180deg,transparent,var(--gold));animation:drop 2s ease-in-out infinite}
+  @keyframes drop{0%{top:-100%}60%,100%{top:100%}}
+
+  /* gallery sidebar */
+  .sidebar{position:absolute;left:38px;top:50%;transform:translateY(-50%);
+    opacity:0;transition:opacity .8s,transform .8s;pointer-events:none}
+  .sidebar.on{opacity:1;pointer-events:auto}
+  .sidebar h2{font-size:10px;letter-spacing:.3em;opacity:.55;margin-bottom:18px;font-weight:400}
+  .sidebar ul{list-style:none}
+  .sidebar li{font-size:14px;letter-spacing:.1em;font-weight:500;
+    padding:8px 0;cursor:pointer;opacity:.5;transition:opacity .3s,letter-spacing .3s;
+    display:flex;align-items:center;gap:10px}
+  .sidebar li::before{content:"→";font-family:'Space Grotesk';font-size:11px;color:var(--gold);
+    opacity:0;transition:opacity .3s}
+  .sidebar li:hover,.sidebar li.active{opacity:1;letter-spacing:.16em}
+  .sidebar li:hover::before,.sidebar li.active::before{opacity:1}
+  .sidebar .cta{margin-top:26px;display:inline-block;font-size:10px;letter-spacing:.26em;
+    border:1px solid rgba(239,234,226,.35);border-radius:999px;padding:11px 22px;cursor:pointer;
+    transition:border-color .3s,box-shadow .3s;background:rgba(7,6,8,.35);backdrop-filter:blur(4px)}
+  .sidebar .cta:hover{border-color:var(--gold);box-shadow:0 0 18px rgba(244,212,154,.22)}
+
+  /* project caption */
+  .caption{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);text-align:center;
+    opacity:0;transition:opacity .5s;pointer-events:none;width:min(86vw,640px)}
+  .caption.on{opacity:1}
+  .caption .idx{font-size:10px;letter-spacing:.4em;color:var(--gold);opacity:.85}
+  .caption h3{font-size:clamp(22px,4.4vw,38px);font-weight:700;
+    letter-spacing:.08em;margin-top:10px;text-shadow:0 0 26px rgba(236,143,178,.4)}
+  .caption p{font-size:12px;letter-spacing:.16em;opacity:.66;margin-top:10px}
+
+  /* generic panel (philosophy / company) */
+  .panel{position:absolute;inset:0;display:grid;place-items:center;padding:90px 28px 70px;
+    opacity:0;transition:opacity .7s;pointer-events:none}
+  .panel.on{opacity:1;pointer-events:auto}
+  .panel-card{width:min(92vw,720px);max-height:80vh;overflow:auto;
+    background:rgba(9,8,12,.55);backdrop-filter:blur(10px);
+    border:1px solid rgba(244,212,154,.16);border-radius:18px;padding:38px 40px;
+    box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .panel-card::-webkit-scrollbar{width:6px}
+  .panel-card::-webkit-scrollbar-thumb{background:rgba(244,212,154,.25);border-radius:6px}
+  .eyebrow{font-size:10px;letter-spacing:.45em;color:var(--rose);opacity:.85}
+  .panel h2{font-size:clamp(24px,4.6vw,40px);font-weight:700;margin:14px 0 22px;letter-spacing:.06em}
+  .lead{font-size:13.5px;line-height:2;opacity:.82;letter-spacing:.04em}
+
+  .values{list-style:none;margin-top:24px;display:grid;gap:13px}
+  .values li{display:flex;gap:14px;align-items:flex-start;font-size:13.5px;line-height:1.8;letter-spacing:.03em}
+  .values .n{font-family:'Unbounded',sans-serif;font-size:11px;color:var(--gold);
+    padding-top:3px;min-width:26px;opacity:.9}
+  .values li b{font-weight:600;color:#fff}
+  .closing{margin-top:26px;font-size:13px;letter-spacing:.1em;opacity:.7}
+
+  /* company table */
+  .info{width:100%;border-collapse:collapse;margin-top:6px}
+  .info th,.info td{text-align:left;vertical-align:top;padding:13px 4px;
+    border-bottom:1px solid rgba(239,234,226,.1);font-size:12.5px;line-height:1.7}
+  .info th{width:34%;font-weight:500;color:var(--gold);letter-spacing:.08em;opacity:.92;white-space:nowrap}
+  .info td{opacity:.85;letter-spacing:.02em}
+
+  /* contact */
+  .contact{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 24px;
+    opacity:0;transition:opacity .8s;pointer-events:none}
+  .contact.on{opacity:1;pointer-events:auto}
+  .contact .eyebrow{color:var(--pearl)}
+  .contact h2{font-size:clamp(26px,5.6vw,54px);font-weight:800;margin:16px 0 8px;letter-spacing:.04em;
+    background:linear-gradient(110deg,var(--gold) 10%,var(--rose) 50%,var(--pearl) 90%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    font-family:'Shippori Mincho B1',serif}
+  .contact .addr{font-size:12px;letter-spacing:.12em;opacity:.62;margin-bottom:28px;line-height:1.9}
+  .contact .tel{display:block;font-family:'Unbounded',sans-serif;font-size:clamp(22px,4.6vw,34px);
+    letter-spacing:.08em;color:var(--txt);text-decoration:none;margin-bottom:24px;transition:color .3s}
+  .contact .tel:hover{color:var(--gold)}
+  .contact .tel small{display:block;font-family:'Noto Sans JP';font-size:10px;letter-spacing:.3em;
+    opacity:.55;margin-bottom:6px;font-weight:400}
+  .contact .btn{display:inline-block;color:var(--txt);text-decoration:none;font-size:11px;
+    letter-spacing:.26em;border:1px solid rgba(239,234,226,.4);border-radius:999px;
+    padding:14px 34px;transition:border-color .3s,box-shadow .3s,background .3s}
+  .contact .btn:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(244,212,154,.28);
+    background:rgba(244,212,154,.06)}
+  .contact .copy{margin-top:30px;font-size:9.5px;letter-spacing:.24em;opacity:.4}
+
+  /* progress */
+  .progress{position:absolute;right:30px;top:50%;transform:translateY(-50%);
+    width:2px;height:160px;background:rgba(239,234,226,.12);border-radius:2px}
+  .progress span{display:block;width:100%;height:0%;border-radius:2px;
+    background:linear-gradient(180deg,var(--gold),var(--rose))}
+
+  .vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
+    background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+
+  @media (max-width:680px){
+    header{padding:18px 18px}
+    nav{gap:14px;font-size:9.5px;letter-spacing:.14em}
+    nav .sep{display:none}
+    .sidebar{left:18px}
+    .sidebar li{font-size:12.5px}
+    .panel-card{padding:30px 24px}
+    .info th{width:38%}
+    .progress{right:12px;height:120px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .logo-ring::before,.scroll-line::after{animation:none}
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800&family=Space+Grotesk:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500;700&family=Shippori+Mincho+B1:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<canvas id="gl"></canvas>
+<div class="vignette"></div>
+
+<div class="ui">
+  <header>
+    <div class="brand">DIVERS&nbsp;DREAM&nbsp;SITY</div>
+    <nav>
+      <a href="#" data-go="work">事業領域</a>
+      <span class="sep"></span>
+      <a href="#" data-go="philosophy">理念</a>
+      <span class="sep"></span>
+      <a href="#" data-go="company">会社概要</a>
+      <span class="sep"></span>
+      <a href="#" data-go="contact">お問い合わせ</a>
+    </nav>
+  </header>
+
+  <div class="hero" id="hero">
+    <div class="scroll-hint">SCROLL DOWN</div>
+    <div class="hero-inner">
+      <div class="logo-ring"><div class="logo-mark">D</div></div>
+      <div class="hero-tag jp-serif">ともに、ひとつの夢を。</div>
+      <div class="hero-sub">高級ウィッグ・医療用ウィッグの相談なら、お気軽に。</div>
+    </div>
+    <div class="scroll-line"></div>
+  </div>
+
+  <aside class="sidebar" id="sidebar">
+    <h2>事業領域 / WHAT WE DO</h2>
+    <ul id="cats">
+      <li data-i="0" class="active">高級ウィッグ</li>
+      <li data-i="1">医療用ウィッグ</li>
+      <li data-i="2">エクステ・小物</li>
+      <li data-i="3">技術者育成</li>
+      <li data-i="4">グローバル展開</li>
+    </ul>
+    <span class="cta" data-go="company">会社概要を見る</span>
+  </aside>
+
+  <div class="caption" id="caption">
+    <div class="idx" id="capIdx">01 / 05</div>
+    <h3 class="jp-serif" id="capTitle">高級ウィッグ</h3>
+    <p id="capSub">最高級の素材と、職人の手仕事。</p>
+  </div>
+
+  <!-- 企業理念 -->
+  <section class="panel" id="philosophy">
+    <div class="panel-card">
+      <div class="eyebrow">PHILOSOPHY</div>
+      <h2 class="jp-serif">私たちの想い</h2>
+      <p class="lead">大切な人を想う気持ちから、この会社は生まれました。<br>
+        病や治療と向き合う方々、そしてそのご家族へ。日本の確かな技術を活かし、夢と希望を届けたい——その願いを一つひとつの商品づくりに込めています。</p>
+      <ul class="values">
+        <li><span class="n">01</span><span>ひとつの夢を、<b>仲間とともに</b>つくり上げていく。</span></li>
+        <li><span class="n">02</span><span>常に<b>新しいこと</b>を考え、社会をより良くしていく。</span></li>
+        <li><span class="n">03</span><span>国を超えた<b>グローバルなコミュニティ</b>で、一つの目標を達成する。</span></li>
+        <li><span class="n">04</span><span>世の中に<b>革新的な商品</b>を生み出し続ける。</span></li>
+        <li><span class="n">05</span><span>世界中のより多くの人に、<b>夢と希望</b>を与えられる商品を。</span></li>
+      </ul>
+      <p class="closing jp-serif">日本の素晴らしい技術を、世界へ羽ばたかせる。</p>
+    </div>
+  </section>
+
+  <!-- 会社概要 -->
+  <section class="panel" id="company">
+    <div class="panel-card">
+      <div class="eyebrow">COMPANY</div>
+      <h2 class="jp-serif">会社概要</h2>
+      <table class="info">
+        <tr><th>会社名</th><td>株式会社ダイバースドリームシティ<br>DIVERS DREAM SITY Co., Ltd.</td></tr>
+        <tr><th>所在地</th><td>〒486-0921<br>愛知県春日井市入鹿島町1-4 B104<br>Irigashima cho 1-4 B104, Kasugai City, Aichi, Japan</td></tr>
+        <tr><th>TEL</th><td>050-5867-3395（代表）</td></tr>
+        <tr><th>設立</th><td>2010年（平成22年）3月8日</td></tr>
+        <tr><th>資本金</th><td>個人企業（2015年6月時点）</td></tr>
+        <tr><th>事業年度</th><td>毎年3月1日 〜 翌年2月28日</td></tr>
+        <tr><th>事業内容</th><td>高級ウィッグ・エクステ及び小物の販売／医療機器・高級小物・技術者の紹介・募集・運営</td></tr>
+        <tr><th>取引銀行</th><td>三菱UFJ銀行／三井住友銀行／名古屋銀行</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- お問い合わせ -->
+  <div class="contact" id="contact">
+    <div>
+      <div class="eyebrow">CONTACT</div>
+      <h2>お気軽にご相談ください</h2>
+      <div class="addr">〒486-0921 愛知県春日井市入鹿島町1-4 B104<br>株式会社ダイバースドリームシティ</div>
+      <a class="tel" href="tel:05058673395"><small>TEL（代表）</small>050-5867-3395</a>
+      <a class="btn" href="https://ddsity.com/index.html#toiawase" target="_blank" rel="noopener">お問い合わせフォーム</a>
+      <div class="copy">© 2016 株式会社ダイバースドリームシティ All Rights Reserved.</div>
+    </div>
+  </div>
+
+  <div class="progress"><span id="bar"></span></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------- renderer / scene ---------------- */
+  const canvas = document.getElementById('gl');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070608);
+  scene.fog = new THREE.FogExp2(0x070608, 0.05);
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 200);
+  camera.position.set(0, 0, 9);
+
+  /* ---------------- particle vortex (hero) ---------------- */
+  const COUNT = reduced ? 6000 : 16000;
+  const pGeo = new THREE.BufferGeometry();
+  const pos = new Float32Array(COUNT * 3);
+  const seed = new Float32Array(COUNT * 4); // radius, angle0, speed, band
+  const col = new Float32Array(COUNT * 3);
+
+  const palette = [
+    new THREE.Color(0x3f7fe0), // azure
+    new THREE.Color(0x5fc8e8), // sky cyan
+    new THREE.Color(0x6f9cff), // periwinkle
+    new THREE.Color(0x2f56c8), // deep blue
+    new THREE.Color(0xbfe4f2)  // ice highlight
+  ];
+
+  for (let i = 0; i < COUNT; i++) {
+    const band = Math.random();
+    const r = 1.6 + Math.pow(Math.random(), 1.6) * 3.6;
+    const a = Math.random() * Math.PI * 2;
+    const sp = 0.25 + Math.random() * 0.9;
+    seed[i*4] = r; seed[i*4+1] = a; seed[i*4+2] = sp; seed[i*4+3] = band;
+
+    const c = palette[Math.floor(Math.pow(Math.random(), 1.4) * palette.length)];
+    const dim = 0.55 + Math.random() * 0.45;
+    col[i*3] = c.r * dim; col[i*3+1] = c.g * dim; col[i*3+2] = c.b * dim;
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  pGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+
+  const tc = document.createElement('canvas'); tc.width = tc.height = 64;
+  const tg = tc.getContext('2d');
+  const grad = tg.createRadialGradient(32,32,0,32,32,32);
+  grad.addColorStop(0,'rgba(255,255,255,1)');
+  grad.addColorStop(0.35,'rgba(255,255,255,.6)');
+  grad.addColorStop(1,'rgba(255,255,255,0)');
+  tg.fillStyle = grad; tg.fillRect(0,0,64,64);
+  const sprite = new THREE.CanvasTexture(tc);
+
+  const pMat = new THREE.PointsMaterial({
+    size: 0.06, map: sprite, vertexColors: true,
+    transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending, sizeAttenuation: true
+  });
+  const points = new THREE.Points(pGeo, pMat);
+  scene.add(points);
+
+  /* trailing filament */
+  const ribbonPts = [];
+  for (let i = 0; i <= 120; i++) ribbonPts.push(new THREE.Vector3());
+  const ribbonGeo = new THREE.BufferGeometry().setFromPoints(ribbonPts);
+  const ribbon = new THREE.Line(ribbonGeo,
+    new THREE.LineBasicMaterial({color:0x5fc8e8, transparent:true, opacity:.5,
+      blending:THREE.AdditiveBlending}));
+  scene.add(ribbon);
+
+  /* ---------------- business cards (gallery) ---------------- */
+  const projects = [
+    {jt:'高級ウィッグ',   t:'PREMIUM WIG', s:'最高級の素材と、職人の手仕事。',       c1:'#f4d49a', c2:'#ec8fb2'},
+    {jt:'医療用ウィッグ', t:'MEDICAL WIG', s:'治療に向き合う日々に、そっと寄り添う。', c1:'#ec8fb2', c2:'#b58cff'},
+    {jt:'エクステ・小物', t:'EXTENSION',   s:'日常に、上質な彩りを。',               c1:'#9ad7c8', c2:'#5fb0e0'},
+    {jt:'技術者育成',     t:'ARTISAN',     s:'日本の確かな技術を、次の世代へ。',     c1:'#f4d49a', c2:'#e8a35c'},
+    {jt:'グローバル展開', t:'GLOBAL',      s:'国を超えて、世界へ羽ばたく。',         c1:'#cfe6e0', c2:'#7a9cff'}
+  ];
+
+  function cardTexture(p){
+    const w=768,h=480, cv=document.createElement('canvas');
+    cv.width=w; cv.height=h;
+    const g=cv.getContext('2d');
+    const lg=g.createLinearGradient(0,0,w,h);
+    lg.addColorStop(0,p.c1); lg.addColorStop(1,p.c2);
+    g.fillStyle='#0a0a12'; g.fillRect(0,0,w,h);
+    g.globalAlpha=.85; g.fillStyle=lg; g.fillRect(0,0,w,h);
+    g.globalCompositeOperation='screen';
+    for(let i=0;i<26;i++){
+      const x=Math.random()*w,y=Math.random()*h,r=40+Math.random()*180;
+      const rg=g.createRadialGradient(x,y,0,x,y,r);
+      const a=.05+Math.random()*.22;
+      rg.addColorStop(0,`rgba(255,255,255,${a})`);
+      rg.addColorStop(1,'rgba(255,255,255,0)');
+      g.fillStyle=rg; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+    }
+    g.globalCompositeOperation='source-over';
+    const fg=g.createLinearGradient(0,h*.55,0,h);
+    fg.addColorStop(0,'rgba(5,5,10,0)'); fg.addColorStop(1,'rgba(5,5,10,.82)');
+    g.fillStyle=fg; g.fillRect(0,0,w,h);
+    g.fillStyle='rgba(255,255,255,.96)';
+    g.font='800 60px Unbounded, sans-serif';
+    g.fillText(p.t, 44, h-86);
+    g.font='500 24px "Space Grotesk", sans-serif';
+    g.fillStyle='rgba(255,255,255,.72)';
+    g.fillText('DIVERS DREAM SITY', 46, h-44);
+    const tx=new THREE.CanvasTexture(cv);
+    tx.anisotropy=4;
+    return tx;
+  }
+
+  const cards = [];
+  const GALLERY_START = -8;
+  const GAP = 7;
+  projects.forEach((p,i)=>{
+    const tex = cardTexture(p);
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.6, 2.875),
+      new THREE.MeshBasicMaterial({map:tex, transparent:true, opacity:0})
+    );
+    const side = i%2===0 ? -1 : 1;
+    m.position.set(side*2.2, (Math.random()-.5)*1.2, GALLERY_START - i*GAP);
+    m.rotation.y = side * -0.35;
+    m.userData = {i, baseX:m.position.x, baseY:m.position.y, side};
+    scene.add(m); cards.push(m);
+
+    const glow = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.4, 3.5),
+      new THREE.MeshBasicMaterial({color:new THREE.Color(p.c2),transparent:true,
+        opacity:0, blending:THREE.AdditiveBlending})
+    );
+    glow.position.copy(m.position); glow.position.z -= 0.18;
+    glow.rotation.copy(m.rotation);
+    glow.userData={card:m};
+    scene.add(glow); m.userData.glow = glow;
+  });
+
+  /* ambient dust */
+  const DUST = reduced ? 1500 : 4000;
+  const dGeo = new THREE.BufferGeometry();
+  const dPos = new Float32Array(DUST*3);
+  for(let i=0;i<DUST;i++){
+    dPos[i*3]   = (Math.random()-.5)*16;
+    dPos[i*3+1] = (Math.random()-.5)*10;
+    dPos[i*3+2] = 4 - Math.random()*70;
+  }
+  dGeo.setAttribute('position', new THREE.BufferAttribute(dPos,3));
+  const dust = new THREE.Points(dGeo, new THREE.PointsMaterial({
+    size:.035, map:sprite, color:0x8fb4ff, transparent:true, opacity:.5,
+    depthWrite:false, blending:THREE.AdditiveBlending}));
+  scene.add(dust);
+
+  /* ---------------- scroll model ---------------- */
+  // stages: 0 hero | gallery (cards ~1.6+i) | 6.3 理念 | 7.1 会社概要 | 7.9 お問い合わせ
+  const MAXP = 8.3;
+  let target = 0, cur = 0;
+
+  addEventListener('wheel', e=>{
+    target = THREE.MathUtils.clamp(target + e.deltaY*0.0016, 0, MAXP);
+  }, {passive:true});
+
+  let ty=null;
+  addEventListener('touchstart', e=>{ ty=e.touches[0].clientY; }, {passive:true});
+  addEventListener('touchmove', e=>{
+    if(ty===null) return;
+    const dy = ty - e.touches[0].clientY; ty = e.touches[0].clientY;
+    target = THREE.MathUtils.clamp(target + dy*0.006, 0, MAXP);
+  }, {passive:true});
+
+  addEventListener('keydown', e=>{
+    if(e.key==='ArrowDown'||e.key==='PageDown') target=Math.min(MAXP, Math.round(target)+1);
+    if(e.key==='ArrowUp'||e.key==='PageUp')     target=Math.max(0, Math.round(target)-1);
+  });
+
+  const GO = {work:1.6, philosophy:6.35, company:7.15, contact:MAXP};
+  document.querySelectorAll('[data-go]').forEach(a=>{
+    a.addEventListener('click', e=>{
+      e.preventDefault();
+      target = GO[a.dataset.go] ?? target;
+    });
+  });
+  document.querySelectorAll('#cats li').forEach(li=>{
+    li.addEventListener('click', ()=>{ target = 1.6 + (+li.dataset.i); });
+  });
+
+  /* ---------------- UI refs ---------------- */
+  const heroEl=document.getElementById('hero'),
+        sideEl=document.getElementById('sidebar'),
+        capEl=document.getElementById('caption'),
+        phiEl=document.getElementById('philosophy'),
+        gaiEl=document.getElementById('company'),
+        conEl=document.getElementById('contact'),
+        bar=document.getElementById('bar'),
+        capIdx=document.getElementById('capIdx'),
+        capTitle=document.getElementById('capTitle'),
+        capSub=document.getElementById('capSub'),
+        cats=[...document.querySelectorAll('#cats li')];
+  let shownCard=-1;
+
+  /* let active overlay panels scroll their own content without driving the 3D */
+  [phiEl,gaiEl].forEach(panel=>{
+    const inner = panel.querySelector('.panel-card');
+    inner.addEventListener('wheel', e=>{ if(panel.classList.contains('on')) e.stopPropagation(); }, {passive:true});
+  });
+
+  /* mouse parallax */
+  let mx=0,my=0;
+  addEventListener('pointermove', e=>{
+    mx=(e.clientX/innerWidth-.5)*2; my=(e.clientY/innerHeight-.5)*2;
+  });
+
+  /* ---------------- resize ---------------- */
+  function resize(){
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+  }
+  addEventListener('resize', resize); resize();
+
+  /* ---------------- animate ---------------- */
+  const clock = new THREE.Clock();
+  function tick(){
+    requestAnimationFrame(tick);
+    const t = clock.getElapsedTime();
+    cur += (target-cur)*0.06;
+    const p = cur;
+
+    /* vortex */
+    const burst = THREE.MathUtils.clamp(p, 0, 2);
+    const arr = pGeo.attributes.position.array;
+    for(let i=0;i<COUNT;i++){
+      const r0=seed[i*4], a0=seed[i*4+1], sp=seed[i*4+2], band=seed[i*4+3];
+      const ang = a0 + t*sp*(reduced?0.3:1) ;
+      const wave = Math.sin(ang*3 + band*12) * 0.9 + Math.sin(t*0.7+band*40)*0.25;
+      const r = r0 * (1 + burst*1.9) + Math.sin(t + band*20)*0.12;
+      arr[i*3]   = Math.cos(ang)*r;
+      arr[i*3+1] = wave * (1+burst*1.4) + Math.sin(ang*2+band*6)*0.5;
+      arr[i*3+2] = Math.sin(ang)*r*0.55 - burst*6;
+    }
+    pGeo.attributes.position.needsUpdate = true;
+    pMat.opacity = THREE.MathUtils.clamp(1.15 - p*0.5, 0, 1);
+
+    /* filament */
+    const rp = ribbonGeo.attributes.position.array;
+    for(let i=0;i<=120;i++){
+      const u=i/120, ang=u*Math.PI*4 + t*0.6;
+      rp[i*3]   = Math.cos(ang)*(1.2+u*2.4);
+      rp[i*3+1] = -1.2 - u*2.2 + Math.sin(t+u*9)*0.35;
+      rp[i*3+2] = Math.sin(ang)*(1.2+u*2.0)*0.5;
+    }
+    ribbonGeo.attributes.position.needsUpdate = true;
+    ribbon.material.opacity = THREE.MathUtils.clamp(.5 - p*.4, 0, .5);
+
+    /* camera flight */
+    const camZ = 9 - p*GAP;
+    camera.position.z = camZ;
+    camera.position.x += (mx*0.6 - camera.position.x)*0.05;
+    camera.position.y += (-my*0.4 - camera.position.y)*0.05;
+    camera.lookAt(0,0,camZ-8);
+
+    /* cards reveal */
+    let nearest=-1, nearestD=1e9;
+    cards.forEach(card=>{
+      const d = camera.position.z - card.position.z;
+      const vis = THREE.MathUtils.clamp(1 - Math.abs(d-5.5)/6, 0, 1);
+      card.material.opacity = vis*vis;
+      card.userData.glow.material.opacity = vis*vis*0.13;
+      card.position.y = card.userData.baseY + Math.sin(t*0.8 + card.userData.i)*0.15;
+      card.userData.glow.position.y = card.position.y;
+      card.rotation.y = card.userData.side*-0.35 + mx*0.06;
+      card.userData.glow.rotation.y = card.rotation.y;
+      const dist=Math.abs(d-5.5);
+      if(card.material.opacity>0.35 && dist<nearestD){nearestD=dist;nearest=card.userData.i;}
+    });
+
+    /* UI states */
+    heroEl.style.opacity = THREE.MathUtils.clamp(1 - p*1.4, 0, 1);
+    const inGallery = p>0.9 && p < 5.95;
+    sideEl.classList.toggle('on', inGallery);
+    capEl.classList.toggle('on', inGallery && nearest>=0);
+    phiEl.classList.toggle('on', p>=5.95 && p<6.85);
+    gaiEl.classList.toggle('on', p>=6.85 && p<7.65);
+    conEl.classList.toggle('on', p>=7.65);
+
+    if(nearest>=0 && nearest!==shownCard){
+      shownCard=nearest;
+      const pr=projects[nearest];
+      capIdx.textContent = String(nearest+1).padStart(2,'0') + ' / ' + String(projects.length).padStart(2,'0');
+      capTitle.textContent = pr.jt;
+      capSub.textContent = pr.s;
+      cats.forEach((c,i)=>c.classList.toggle('active', i===nearest));
+    }
+    bar.style.height = (p/MAXP*100)+'%';
+
+    /* fog hue drift */
+    const hue = 0.66 + Math.sin(p*0.8)*0.16;
+    scene.fog.color.setHSL(hue, 0.45, 0.03);
+    scene.background = scene.fog.color;
+
+    dust.rotation.z = t*0.01;
+    renderer.render(scene, camera);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
