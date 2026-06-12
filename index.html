@@ -530,9 +530,9 @@
     const arr = pGeo.attributes.position.array;
     for(let i=0;i<COUNT;i++){
       const r0=seed[i*4], a0=seed[i*4+1], sp=seed[i*4+2], band=seed[i*4+3];
-      const ang = a0 + t*sp*(reduced?0.12:0.4) ;
-      const wave = Math.sin(ang*3 + band*12) * 0.9 + Math.sin(t*0.3+band*40)*0.25;
-      const r = r0 * (1 + burst*1.9) + Math.sin(t*0.4 + band*20)*0.12;
+      const ang = a0 + t*sp*(reduced?0.06:0.18) ;
+      const wave = Math.sin(ang*3 + band*12) * 0.9 + Math.sin(t*0.14+band*40)*0.25;
+      const r = r0 * (1 + burst*1.9) + Math.sin(t*0.18 + band*20)*0.12;
       arr[i*3]   = Math.cos(ang)*r;
       arr[i*3+1] = wave * (1+burst*1.4) + Math.sin(ang*2+band*6)*0.5;
       arr[i*3+2] = Math.sin(ang)*r*0.55 - burst*6;
@@ -543,7 +543,7 @@
     /* filament */
     const rp = ribbonGeo.attributes.position.array;
     for(let i=0;i<=120;i++){
-      const u=i/120, ang=u*Math.PI*4 + t*0.28;
+      const u=i/120, ang=u*Math.PI*4 + t*0.13;
       rp[i*3]   = Math.cos(ang)*(1.2+u*2.4);
       rp[i*3+1] = -1.2 - u*2.2 + Math.sin(t+u*9)*0.35;
       rp[i*3+2] = Math.sin(ang)*(1.2+u*2.0)*0.5;
